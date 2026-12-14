@@ -52,5 +52,5 @@ def bootstrap_data_dir(data_root: Path | str | None = None, src_root: Path | Non
         src = b_root / rel
         if not dst.exists() and src.exists() and dst != src:
             dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dst)
+            shutil.copyfile(src, dst)
     return d_root
