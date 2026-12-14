@@ -1,10 +1,10 @@
-"""Android APK entry point called from Kotlin AStockService via Chaquopy."""
+"""Android APK entry point called from Kotlin BackendManager via Chaquopy."""
 from __future__ import annotations
 
 import os
 import threading
 from http.server import ThreadingHTTPServer
-from typing import Callable
+from typing import Any
 
 from astock.notify import register_android_notifier
 from astock.storage import bootstrap_data_dir
@@ -19,8 +19,11 @@ _WATCH_MGR: SealWatchManager | None = None
 _BOUND_URL: str = ""
 
 
-def set_android_notifier(callback: Callable[[str, str], bool] | None) -> None:
-    register_android_notifier(callback)
+def set_android_notifier(callback: Any) -> None:
+    if callback is None:
+        register_android_notifier(None)
+    else:
+        register_android_notifier(lambda title, body: bool(callback.onAlert(str(title), str(body))))
 
 
 def start_backend(files_dir: str, host: str = "127.0.0.1", port: int = 8899) -> str:
@@ -38,7 +41,10 @@ def start_backend(files_dir: str, host: str = "127.0.0.1", port: int = 8899) -> 
         _SCHEDULER.start(auto_initial_sync=True)
 
         handler = make_handler(d_root, demo=False, scheduler=_SCHEDULER, watch_mgr=_WATCH_MGR)
-        srv = ThreadingHTTPServer((host, port), handler)
+        try:
+            srv = ThreadingHTTPServer((host, port), handler)
+        except OSError:
+            srv = ThreadingHTTPServer((host, 0), handler)
         srv.daemon_threads = True
         actual_port = srv.server_address[1]
         _SERVER = srv
