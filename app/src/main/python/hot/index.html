@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>A股助手 · 安卓版</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#c62828">
+<style>
+:root{--ink:#141414;--red:#c62828;--green:#178a4c;--amber:#b26a00;--pink:#fdecec;--mut:#787878;--line:#e9e9e5;--bg:#f7f7f5;--card:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;padding:calc(12px + env(safe-area-inset-top)) 14px calc(76px + env(safe-area-inset-bottom));max-width:860px;margin-inline:auto}
+.top{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line);gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px}
+.logo{width:28px;height:28px;border-radius:7px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.meta{font-size:11.5px;color:var(--mut);margin-top:2px}
+.top-actions{display:flex;gap:6px;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.btn:active{transform:scale(0.97)}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.amber{background:#fff4e0;color:var(--amber);border-color:#f2cf8d}
+.btn:disabled{opacity:0.55}
+.guard{margin:10px 0 8px;padding:8px 12px;border-radius:9px;font-size:12px;background:#fdeaea;color:var(--red);font-weight:600}
+.guard.ok{background:#e8f5ee;color:var(--green)}
+.risk{margin:8px 0 10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff}
+.risk.OK{background:#f7fbf8;border-color:#cde8d6}
+.risk.WARN{background:#fff8eb;border-color:#f5d79b}
+.risk.HALT{background:#fdecec;border-color:#f2b8b5}
+.quickbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--red);color:#fff;border-color:var(--red)}
+.panel{display:none;padding-top:10px}.panel.on{display:block}
+.sec{margin:14px 0 8px;font-size:14.5px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sec-l{display:flex;align-items:center;gap:7px}
+.sec-l::before{content:"";width:4px;height:14px;background:var(--red);border-radius:2px}
+.sec em{font-style:normal;font-size:11px;color:var(--mut);font-weight:400}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--card);margin-bottom:8px}
+.stat b{display:block;font-size:20px;color:var(--red);font-weight:800}
+.stat span{font-size:11px;color:var(--mut)}
+.pk{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
+.pk b{font-size:14.5px}
+.dim{font-size:11.5px;color:var(--mut);margin-top:3px}
+.badge{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700}
+.up{background:#fdeaea;color:var(--red)}.okb{background:#e8f5ee;color:var(--green)}.warnb{background:#fff4e0;color:var(--amber)}.dimb{background:#f2f2ef;color:#666}
+details{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+summary{cursor:pointer;font-weight:700;font-size:13px;color:#333}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+th{font-size:11px;color:var(--mut)}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:4px;margin-bottom:10px;font-family:inherit}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(20,20,20,.92);color:#fff;padding:9px 16px;border-radius:20px;font-size:12.5px;z-index:99;display:none;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <div class="brand"><div class="logo">A</div>A股助手 · 安卓实盘版</div>
+    <div class="meta" id="topMeta">正在连接本地引擎...</div>
+  </div>
+  <div class="top-actions">
+    <button class="btn" id="modeBtn" onclick="toggleMode()">实盘/演示</button>
+    <button class="btn red" id="syncBtn" onclick="runTask('sync', this)">刷新实盘</button>
+  </div>
+</div>
+
+<div id="guardTop" class="guard ok">✓ 初始化中...</div>
+<div id="riskBar" class="risk OK"></div>
+
+<div class="quickbar">
+  <button class="btn" onclick="runTask('auction', this)">⚡ 抓9:26竞价</button>
+  <button class="btn" id="watchBtn" onclick="toggleWatch(this)">👁 秒板监测:关</button>
+  <button class="btn" onclick="runTask('close', this)">📊 拉收盘全链路</button>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab on" data-p="p2">竞价决策</button>
+  <button class="tab" data-p="p1">午间看盘</button>
+  <button class="tab" data-p="p3">收盘复盘</button>
+  <button class="tab" data-p="p4">行情要闻</button>
+  <button class="tab" data-p="p5">板块共振</button>
+  <button class="tab" data-p="p6">账户与设置</button>
+</div>
+
+<section id="p2" class="panel on">
+  <div class="sec"><div class="sec-l">① 情绪档与可执行动作</div><em>仅 9:35 前首次封板买</em></div>
+  <div id="actBox"></div>
+  <div class="sec"><div class="sec-l">② 一字核心风向标</div><em>买不进，只看钱在哪条线</em></div>
+  <div id="yzBox"></div>
+  <details>
+    <summary>展开参考观察池（主选 9:26 拆项 / V1 对照 / 否决原因）</summary>
+    <div id="refBox" style="margin-top:8px"></div>
+  </details>
+</section>
+
+<section id="p1" class="panel">
+  <div style="margin-bottom:8px"><button class="btn" onclick="runTask('noon', this)">刷新午间快照</button></div>
+  <div id="p1Box"></div>
+</section>
+
+<section id="p3" class="panel">
+  <div style="margin-bottom:8px;display:flex;gap:8px">
+    <button class="btn" onclick="runTask('close', this)">刷新收盘数据</button>
+    <button class="btn amber" onclick="paperEod()">执行今日模拟收盘结算</button>
+  </div>
+  <div id="p3Box"></div>
+</section>
+
+<section id="p4" class="panel"><div class="card" id="p4Box" style="white-space:pre-wrap;font-size:13.5px"></div></section>
+<section id="p5" class="panel"><div id="p5Box"></div></section>
+
+<section id="p6" class="panel">
+  <div class="card">
+    <b>📱 安卓后台守护与调度器状态</b>
+    <div class="dim" id="schedInfo">读取中...</div>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="testFeeds(this)">数据源连通体检</button>
+      <button class="btn" onclick="runTask('health', this)">策略与新鲜度自检</button>
+    </div>
+    <div id="diagOut" class="dim" style="margin-top:8px;white-space:pre-wrap"></div>
+  </div>
+
+  <div class="card">
+    <b>💼 模拟纪律账本与下单</b>
+    <div id="paperBox" class="dim" style="margin-top:4px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+      <div><label class="dim">股票代码</label><input id="buyCode" placeholder="如 600118"></div>
+      <div><label class="dim">买入价(留空自动取现价)</label><input id="buyPrice" type="number" step="0.01" placeholder="自动"></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn red" onclick="submitBuy()">纪律模拟买入</button>
+      <button class="btn" onclick="resetPaper()">重置模拟账本</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <b>⚙️ 同花顺口径补充（可选）</b>
+    <div class="dim">不填也可正常使用东财+新浪全功能；填写后自动校准同花顺涨停池。</div>
+    <label class="dim">THS Cookie</label>
+    <textarea id="thsCookie" rows="2" placeholder="粘贴同花顺 Cookie（可选）"></textarea>
+    <label class="dim">THS hexin-v</label>
+    <input id="thsHexin" placeholder="粘贴 hexin-v（可选）">
+    <button class="btn green" onclick="saveConfig()">保存配置</button>
+  </div>
+
+  <div id="p6Box"></div>
+</section>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+let latestData=null;
+
+function toast(msg){
+  const t=$('toast');
+  t.textContent=msg;
+  t.style.display='block';
+  clearTimeout(window._tt);
+  window._tt=setTimeout(()=>{t.style.display='none';},2800);
+}
+
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+    btn.classList.add('on');
+    $(btn.dataset.p).classList.add('on');
+  };
+});
+
+async function postJson(url, body){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  return await r.json();
+}
+
+async function runTask(task, btn){
+  if(btn) btn.disabled=true;
+  toast('正在联网抓取与计算，请稍候...');
+  try{
+    const res=await postJson('/api/run',{task});
+    if(res.ok){
+      toast('完成：'+(res.summary||'数据已更新'));
+      await refreshAll();
+    }else{
+      toast('失败：'+(res.error||(res.guard&&res.guard.problems&&res.guard.problems.join(';'))||'请检查网络'));
+    }
+  }catch(e){
+    toast('请求异常: '+e);
+  }finally{
+    if(btn) btn.disabled=false;
+  }
+}
+
+async function toggleMode(){
+  const next=(latestData&&latestData.mode==='demo')?'auto':'demo';
+  await postJson('/api/mode',{mode:next});
+  toast(next==='demo'?'已切换为演示预览':'已切换为实盘数据');
+  await refreshAll();
+}
+
+async function toggleWatch(btn){
+  const running=latestData&&latestData.watch&&latestData.watch.running;
+  const res=await postJson('/api/watch',{action:running?'stop':'start',ignore_cutoff:true});
+  toast(res.watch&&res.watch.running?'已开启盘中10秒秒板监测':'已停止秒板监测');
+  await refreshAll();
+}
+
+async function testFeeds(btn){
+  if(btn) btn.disabled=true;
+  $('diagOut').textContent='正在检测东财/新浪/同花顺接口...';
+  try{
+    const res=await postJson('/api/test_feeds',{});
+    $('diagOut').textContent=(res.items||[]).map(i=>(i.ok?'✅ ':'❌ ')+i.name+': '+i.detail).join('
+');
+  }finally{
+    if(btn) btn.disabled=false;
+  }
+}
+
+async function quickPaperBuy(code, name){
+  $('buyCode').value=code;
+  const res=await postJson('/api/paper/buy',{code,name,price:0});
+  if(res.ok){
+    toast(`模拟买入成功：${name} ${res.order.shares}股 @ ${res.order.entry_price}`);
+    await refreshAll();
+  }else{
+    toast('风控拦截：'+(res.reason||'不可买入'));
+  }
+}
+
+async function submitBuy(){
+  const code=$('buyCode').value.trim();
+  const price=parseFloat($('buyPrice').value||'0');
+  const res=await postJson('/api/paper/buy',{code,price});
+  if(res.ok){
+    toast(`买入成功：${res.order.name} ${res.order.shares}股`);
+    await refreshAll();
+  }else{
+    toast('风控拦截：'+(res.reason||'买入失败'));
+  }
+}
+
+async function paperEod(){
+  const res=await postJson('/api/paper/eod',{});
+  if(res.ok){
+    toast('模拟收盘结算完成，最新净值：'+res.state.nav);
+    await refreshAll();
+  }
+}
+
+async function resetPaper(){
+  await postJson('/api/paper/reset',{});
+  toast('模拟账本已重置');
+  await refreshAll();
+}
+
+async function saveConfig(){
+  const res=await postJson('/api/config',{
+    ths_cookie:$('thsCookie').value,
+    ths_hexin_v:$('thsHexin').value
+  });
+  if(res.ok) toast('配置已保存到手机本地存储');
+}
+
+function renderAll(d){
+  latestData=d;
+  const isDemo=d.mode==='demo';
+  $('modeBtn').textContent=isDemo?'当前:演示':'当前:实盘';
+  $('topMeta').textContent=`${isDemo?'[演示]':'[实盘]'} 数据日 ${d.date||'—'} · T-1 ${d.lastSession||'—'}`;
+
+  const wRun=d.watch&&d.watch.running;
+  $('watchBtn').textContent=wRun?'🟢 秒板监测中':'👁 秒板监测:关';
+  $('watchBtn').className='btn '+(wRun?'green':'');
+
+  const g=d.guard||{};
+  $('guardTop').className='guard '+(g.ok?'ok':'');
+  $('guardTop').textContent=g.ok
+    ? `✓ 守卫正常 · ${g.date||''} ${g.at||''}`+(g.problems&&g.problems.length?`（${g.problems.join('；')}）`:'')
+    : `⛔ 守卫告警：${(g.problems||[]).join('；')}`;
+
+  const r=d.risk||{};
+  $('riskBar').className='risk '+(r.level||'OK');
+  $('riskBar').innerHTML=`<div><b>个人风控闸门：${esc(r.level||'OK')}</b><div class="dim">${esc((r.reasons||[]).join('；'))}</div></div>
+    <div style="text-align:right"><b>仓位上限 ${r.allowed_pos_pct??10}%</b><div class="dim">回撤 ${r.drawdown_pct??0}% · 连亏 ${r.loss_streak??0} 笔</div></div>`;
+
+  const db=d.daban||{};
+  const rows=db.rows||[];
+  $('actBox').innerHTML=rows.length
+    ? rows.slice(0,3).map((c,i)=>`<div class="pk">
+        <div><b>${i+1}. ${esc(c.name)} <span class="dim">${esc(c.code)}</span></b>
+          <div class="dim">${esc(c.core)} · ${esc(c.stock_stage)} · ${c.lb}板 · ${esc(c.verdict)} · 竞价${c.gap>0?'+':''}${c.gap}%</div>
+          <div class="dim">晋级 ${c.promote}分(${esc(c.promote_tag)}) · 筹码${c.chip}/5 · 历史可买率 ${c.fillable_rate}% · ${esc(c.board||'')}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span class="badge ${c.buyable_label==='可买·等封板'?'up':'warnb'}">${esc(c.buyable_label)}</span>
+          <button class="btn" style="padding:3px 8px;font-size:11px" onclick="quickPaperBuy('${esc(c.code)}','${esc(c.name)}')">模拟打板</button>
+        </div>
+      </div>`).join('')
+    : `<div class="card">${esc(db.empty_reason||'今日无可打标的，空仓也是一种仓位')}</div>`;
+
+  const core=db.core_watch||[];
+  $('yzBox').innerHTML=core.length
+    ? core.map(c=>`<div class="pk"><div><b>${esc(c.board||'未归类')}</b> · ${esc(c.name)} ${c.lb}板<div class="dim">竞价 ${c.gap>0?'+':''}${c.gap}%</div></div><span class="badge dimb">买不进·看强弱</span></div>`).join('')
+    : '<div class="card">今日无一字核心</div>';
+
+  const pl=d.plan||{};
+  const picks=pl.picks||[];
+  const vetoes=pl.vetoed||[];
+  $('refBox').innerHTML=`<div><b>主选观察池（9:26 拆项）</b></div>`
+    + (picks.length?`<table><tr><th>标的</th><th>阶段</th><th>拆项</th><th>总分</th></tr>`+picks.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.stock_stage)}</td><td>${esc(p.decomp)}</td><td>${p.pickScore}</td></tr>`).join('')+`</table>`:'<div class="dim">暂无</div>')
+    + `<div style="margin-top:10px"><b>一票否决记录</b></div>`
+    + (vetoes.length?vetoes.map(v=>`<div class="dim">${esc(v.name)}(${v.lb}板 ${v.gap}%)：${esc(v.veto)}</div>`).join(''):'<div class="dim">无</div>');
+
+  const emo=d.emo||{};
+  const stats=`<div class="grid3">
+    <div class="card stat"><b>${esc(emo.stage||'—')}</b><span>情绪阶段 v3</span></div>
+    <div class="card stat"><b>${emo.zt_count??'—'} / ${emo.dt_count??'—'}</b><span>涨停 / 跌停</span></div>
+    <div class="card stat"><b>${emo.max_board??'—'} 板</b><span>市场最高板</span></div>
+  </div>`;
+  $('p1Box').innerHTML=stats+`<div class="card" style="margin-top:8px">口径说明：午间缺东财快照时自动标明同花顺全单口径，不混称主力。</div>`;
+  const fc=d.fundCycle||{};
+  $('p3Box').innerHTML=stats+`<div class="card" style="margin-top:8px"><b>资金周期</b>：${esc(fc.stage||'—')} ${fc.net_yi??0}亿（连续 ${fc.streak??0} 天）</div>`;
+  $('p4Box').textContent=d.briefing||'暂无简报';
+  const bc=(d.boardCycle&&d.boardCycle.items)||[];
+  $('p5Box').innerHTML=`<div class="dim" style="margin-bottom:6px">口径：${esc((d.boardCycle&&d.boardCycle.caliber)||'—')}</div>`
+    + (bc.length?`<div class="card"><table><tr><th>板块</th><th>阶段</th><th>净额(亿)</th><th>连升</th></tr>`+bc.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.stage)}</td><td>${b.em}</td><td>${b.up_streak}</td></tr>`).join('')+`</table></div>`:'<div class="card">暂无板块快照</div>');
+
+  const sc=d.scheduler||{};
+  $('schedInfo').textContent=`状态：${sc.running?'后台守护运行中':'未启动'} · 最近事件：${sc.last_event||'—'} · 最近交易日：${sc.last_session||'—'}${sc.last_error?' · 异常：'+sc.last_error:''}`;
+
+  const ps=d.paperState||{};
+  const posList=(ps.positions||[]).map(p=>`${p.name}(${p.code}) ${p.shares}股 @${p.entry_price} 第${p.holding_days}天`).join('；')||'空仓';
+  $('paperBox').textContent=`总净值：${ps.nav??20000} 元 · 可用现金：${ps.cash??20000} 元 · 连亏：${ps.loss_streak??0} 笔 · 持仓：${posList}`;
+}
+
+async function refreshAll(){
+  try{
+    const r=await fetch('/data.json?t='+Date.now());
+    const d=await r.json();
+    renderAll(d);
+  }catch(e){
+    $('guardTop').textContent='等待本地服务就绪: '+e;
+  }
+}
+
+refreshAll();
+setInterval(refreshAll, 12000);
+fetch('/api/config').then(r=>r.json()).then(c=>{
+  if(c&&c.feeds){
+    $('thsCookie').value=c.feeds.ths_cookie||'';
+    $('thsHexin').value=c.feeds.ths_hexin_v||'';
+  }
+}).catch(()=>{});
+fetch('/changelog.json?t='+Date.now()).then(r=>r.json()).then(list=>{
+  $('p6Box').innerHTML=(list||[]).map(v=>`<div class="card"><b>${esc(v.version)} · ${esc(v.title)}</b><div class="dim">${esc(v.date)} — ${esc(v.summary)}</div><ul>${(v.changes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+}).catch(()=>{});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script>
+</body>
+</html>

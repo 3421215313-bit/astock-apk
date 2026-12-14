@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.AStockAssistant" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:statusBarColor">#C62828</item>
+    </style>
+</resources>

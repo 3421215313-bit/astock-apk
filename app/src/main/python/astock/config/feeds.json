@@ -1,0 +1,14 @@
+{
+  "ths_cookie": "",
+  "ths_hexin_v": "",
+  "notify": {
+    "type": "android",
+    "webhook_url": "",
+    "bark_key": ""
+  },
+  "execution": {
+    "mode": "manual_confirm",
+    "signal_csv": "records/trade_signals.csv",
+    "webhook_url": ""
+  }
+}

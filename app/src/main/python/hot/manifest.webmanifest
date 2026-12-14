@@ -1,0 +1,9 @@
+{
+  "name": "A股助手",
+  "short_name": "A股助手",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#c62828"
+}
